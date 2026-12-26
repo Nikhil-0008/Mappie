@@ -1,0 +1,473 @@
+/* Design tokens and the finish on the planner, for both themes.
+   Loads after planner.css and theme/dark.css. Layout stays with main.css. */
+@font-face {
+  font-family: 'Marcellus';
+  src: url('../cinematic/fonts/marcellus.ttf') format('truetype');
+  font-display: swap;
+}
+
+:root {
+  --m-emerald: #0baf83;
+  --m-deep: #007d62;
+  --m-mint: #38cf94;
+  --m-grad: linear-gradient(135deg, #14c28f 0%, #0baf83 36%, #007d62 100%);
+  --m-ease: cubic-bezier(0.2, 0.85, 0.2, 1);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --m-s1: #fdfffd;
+  --m-s2: #f4faf6;
+  --m-s3: #eaf6f0;
+  --m-s4: #daeee5;
+  --m-text: #0c332c;
+  --m-muted: #54706a;
+  --m-line: rgba(0, 110, 85, 0.16);
+  --m-accent: #007d62;
+  --m-glass: rgba(251, 255, 252, 0.86);
+  --m-tint: rgba(11, 175, 131, 0.1);
+  --m-shadow: 0 2px 6px rgba(12, 66, 52, 0.07), 0 14px 40px rgba(12, 66, 52, 0.13);
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --m-s1: #0b1f26;
+  --m-s2: #0f2930;
+  --m-s3: #16363e;
+  --m-s4: #20464e;
+  --m-text: #e8f8f2;
+  --m-muted: #92b4aa;
+  --m-line: rgba(160, 240, 205, 0.14);
+  --m-accent: #52e0ad;
+  --m-glass: rgba(6, 24, 31, 0.84);
+  --m-tint: rgba(56, 207, 148, 0.13);
+  --m-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- Glass surfaces ---------- */
+:root[data-theme] #planner,
+:root[data-theme] #dock,
+:root[data-theme] #tools .floating,
+:root[data-theme] #top .floating,
+:root[data-theme] #layerPanel,
+:root[data-theme] #legend,
+:root[data-theme] #unfold,
+:root[data-theme] #pick,
+:root[data-theme] #gpsStatus {
+  background-color: var(--m-glass);
+  border: 1px solid var(--m-line);
+  box-shadow:
+    var(--m-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+:root[data-theme] #tools .zoom button + button {
+  border-color: var(--m-line);
+}
+:root[data-theme] body {
+  background-color: var(--m-s3);
+}
+:root[data-theme='dark'] #map,
+:root[data-theme='dark'] #glmap,
+:root[data-theme='dark'] .leaflet-container {
+  background-color: #0a1a22;
+}
+
+/* ---------- Brand and type ---------- */
+:root[data-theme] .logo {
+  font-family: Marcellus, serif;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--m-text);
+}
+:root[data-theme] .logo img {
+  border-radius: 10px;
+  box-shadow: 0 0 18px rgba(11, 175, 131, 0.4);
+}
+:root[data-theme] #planner h2,
+:root[data-theme] dialog h2 {
+  font-family: Marcellus, serif;
+  font-weight: 400;
+  letter-spacing: 0.012em;
+}
+
+/* ---------- Fields, modes and route cards ---------- */
+:root[data-theme] .fields {
+  background-color: var(--m-tint);
+  border-color: var(--m-line);
+  transition:
+    border-color 0.25s,
+    box-shadow 0.35s;
+}
+:root[data-theme] .fields:focus-within {
+  border-color: var(--m-mint);
+  box-shadow:
+    0 0 0 4px rgba(11, 175, 131, 0.16),
+    0 0 26px rgba(11, 175, 131, 0.2);
+}
+:root[data-theme] #modes button,
+:root[data-theme] .choice,
+:root[data-theme] .routeLine,
+:root[data-theme] .item {
+  transition:
+    translate 0.3s var(--m-ease),
+    background-color 0.25s,
+    border-color 0.25s,
+    box-shadow 0.35s;
+}
+:root[data-theme] .choice:hover,
+:root[data-theme] .routeLine:hover {
+  translate: 0 -2px;
+}
+:root[data-theme] #modes button.active {
+  color: #fff;
+  background-color: transparent;
+  background-image: var(--m-grad);
+  box-shadow:
+    0 8px 20px rgba(0, 125, 98, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  animation: m-pop 0.4s var(--m-ease);
+}
+:root[data-theme] .choice.selected {
+  box-shadow:
+    0 10px 26px rgba(11, 175, 131, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  animation: m-pop 0.4s var(--m-ease);
+}
+:root[data-theme] .routeLine.chosen {
+  background-color: var(--m-tint);
+  border-color: var(--m-mint);
+  box-shadow: inset 3px 0 0 var(--m-mint);
+}
+:root[data-theme='dark'] .miniPath > path:first-child {
+  stroke: #2c4b54;
+}
+:root[data-theme] #dock button {
+  transition:
+    translate 0.25s var(--m-ease),
+    background-color 0.25s,
+    color 0.25s;
+}
+:root[data-theme] #dock button:hover {
+  translate: 0 -2px;
+  background-color: var(--m-tint);
+}
+:root[data-theme] #dock button.on {
+  background-color: var(--m-tint);
+  color: var(--m-accent);
+}
+:root[data-theme] #tools button,
+:root[data-theme] #top button {
+  transition:
+    translate 0.25s var(--m-ease),
+    color 0.2s,
+    border-color 0.2s,
+    background-color 0.2s;
+}
+:root[data-theme] #tools .floating:hover,
+:root[data-theme] #top .floating:hover {
+  translate: 0 -2px;
+  border-color: var(--m-mint);
+}
+
+/* ---------- Primary action ---------- */
+:root[data-theme] #actions #start,
+:root[data-theme] .primary {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background-color: var(--m-deep);
+  background-image: var(--m-grad);
+  box-shadow:
+    0 12px 28px rgba(0, 125, 98, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -8px 18px rgba(3, 48, 38, 0.3);
+}
+:root[data-theme] #actions #start::after,
+:root[data-theme] .primary::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -60%;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transform: skewX(-18deg);
+  transition: left 0.7s ease;
+  pointer-events: none;
+}
+:root[data-theme] #actions #start:hover,
+:root[data-theme] .primary:hover {
+  color: #fff;
+  box-shadow:
+    0 16px 36px rgba(11, 175, 131, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+:root[data-theme] #actions #start:hover::after,
+:root[data-theme] .primary:hover::after {
+  left: 115%;
+}
+
+/* ---------- Dialogs, notices, loading ---------- */
+:root[data-theme] dialog {
+  background-color: var(--m-s1);
+  color: var(--m-text);
+  border: 1px solid var(--m-line);
+  box-shadow: var(--m-shadow);
+}
+:root[data-theme] dialog[open] {
+  animation: m-rise 0.38s var(--m-ease);
+}
+:root[data-theme] dialog::backdrop {
+  background: rgba(2, 11, 18, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+:root[data-theme] #msg:not([hidden]),
+:root[data-theme] #layerPanel:not([hidden]),
+:root[data-theme] #legend:not([hidden]),
+:root[data-theme] #search:not([hidden]),
+:root[data-theme] #pick:not([hidden]) {
+  animation: m-rise 0.32s var(--m-ease);
+}
+:root[data-theme] .spinner {
+  border-color: var(--m-tint);
+  border-top-color: var(--m-mint);
+  filter: drop-shadow(0 0 8px rgba(56, 207, 148, 0.55));
+}
+:root[data-theme] button:focus-visible,
+:root[data-theme] a:focus-visible,
+:root[data-theme] select:focus-visible {
+  outline-color: var(--m-mint);
+}
+
+/* Map library controls, which keep their own white styling otherwise. */
+:root[data-theme='dark'] .leaflet-popup-content-wrapper,
+:root[data-theme='dark'] .leaflet-popup-tip,
+:root[data-theme='dark'] .leaflet-tooltip,
+:root[data-theme='dark'] .leaflet-bar a,
+:root[data-theme='dark'] .maplibregl-popup-content,
+:root[data-theme='dark'] .maplibregl-ctrl-group {
+  background-color: var(--m-s1);
+  border-color: var(--m-line);
+  color: var(--m-text);
+}
+:root[data-theme='dark'] .leaflet-tooltip::before {
+  border-top-color: var(--m-s1);
+}
+:root[data-theme='dark'] .maplibregl-ctrl-icon {
+  filter: invert(0.9) hue-rotate(180deg);
+}
+:root[data-theme='dark'] .leaflet-control-attribution {
+  background: rgba(6, 24, 31, 0.75);
+  color: var(--m-muted);
+}
+:root[data-theme='dark'] .leaflet-control-attribution a {
+  color: var(--m-accent);
+}
+
+/* ---------- Light theme: ivory and pale mint over the original styles ---------- */
+:root[data-theme='light'] dialog,
+:root[data-theme='light'] #search,
+:root[data-theme='light'] #msg,
+:root[data-theme='light'] .leaflet-popup-content-wrapper,
+:root[data-theme='light'] .leaflet-popup-tip {
+  background-color: var(--m-s1);
+}
+:root[data-theme='light'] .choice.selected {
+  background-color: var(--m-s3);
+}
+
+:root[data-theme='light'] #dock button:not(#ask):not(#help) {
+  color: var(--m-muted);
+}
+:root[data-theme='light'] #dock button:not(#ask):not(#help):hover,
+:root[data-theme='light'] #dock button.on:not(#ask):not(#help),
+:root[data-theme='light'] #dock #homeRide:not(#ask):not(#help) {
+  background-color: var(--m-s4);
+  color: var(--m-accent);
+}
+:root[data-theme='light'] #dock #help:not(#ask) {
+  color: #c02f34;
+}
+
+/* The floating assistant button on the map. */
+:root[data-theme] button#ask {
+  background-color: #083d36;
+  background-image: linear-gradient(120deg, #0a4a40, #062a2b 74%);
+  border: 1px solid rgba(160, 240, 205, 0.22);
+  color: #f4fff9;
+  box-shadow: 0 8px 24px rgba(0, 72, 57, 0.34);
+}
+:root[data-theme] button#ask > .ic {
+  color: #9ff5d3;
+}
+:root[data-theme] button#ask:hover {
+  box-shadow:
+    0 0 0 3px rgba(56, 207, 148, 0.75),
+    0 8px 24px rgba(0, 72, 57, 0.34);
+}
+:root[data-theme] #miniOrb .aura stop {
+  stop-color: #5ff0c0;
+}
+
+/* ---------- Assistant window ----------
+   main.css draws it navy and violet; both themes move it to the emerald tokens. */
+:root[data-theme] dialog.voiceOpen {
+  background-color: var(--m-s1);
+  color: var(--m-text);
+  box-shadow: var(--m-shadow);
+}
+:root[data-theme] .voiceOpen .modalhead {
+  background-color: var(--m-s1);
+  color: var(--m-text);
+}
+:root[data-theme] .voiceOpen .modalhead .close,
+:root[data-theme] .voiceOpen .round {
+  background-color: var(--m-s3);
+  color: var(--m-text);
+}
+:root[data-theme] .voiceOpen .summaryLine,
+:root[data-theme] .voiceOpen .bubble {
+  background-color: var(--m-s3);
+  color: var(--m-text);
+}
+:root[data-theme] .voiceOpen .bubble.user {
+  background-color: var(--m-deep);
+  color: #fff;
+}
+:root[data-theme] .voiceOpen #chatStatus {
+  color: var(--m-muted);
+}
+:root[data-theme] .voiceOpen .bubble button,
+:root[data-theme] .voiceOpen .quickAsk button {
+  background-color: var(--m-tint);
+  color: var(--m-accent);
+}
+:root[data-theme] .voiceOpen #askForm {
+  background-color: var(--m-s2);
+  border: 1px solid var(--m-line);
+  box-shadow: 0 0 0 5px var(--m-tint);
+  color: var(--m-text);
+}
+:root[data-theme] .voiceOpen #askForm:focus-within {
+  border-color: var(--m-mint);
+  box-shadow: 0 0 0 5px rgba(11, 175, 131, 0.22);
+}
+:root[data-theme] .voiceOpen .summaryLine span {
+  color: inherit;
+}
+:root[data-theme] .voiceOpen #askForm input {
+  background-color: transparent;
+  color: var(--m-text);
+}
+:root[data-theme] .voiceOpen .aiScene {
+  background: radial-gradient(ellipse, rgba(11, 175, 131, 0.22), transparent 70%);
+}
+:root[data-theme] .voiceOpen .aiScene button {
+  color: var(--m-accent);
+}
+:root[data-theme] .aura {
+  filter: drop-shadow(0 0 6px rgba(11, 175, 131, 0.55));
+}
+:root[data-theme] .aura stop:nth-child(1) {
+  stop-color: #007d62;
+}
+:root[data-theme] .aura stop:nth-child(2) {
+  stop-color: #0baf83;
+}
+:root[data-theme] .aura stop:nth-child(3) {
+  stop-color: #22c3b0;
+}
+:root[data-theme] .aura stop:nth-child(4) {
+  stop-color: #38cf94;
+}
+:root[data-theme='dark'] .aura stop:nth-child(5) {
+  stop-color: #afffc2;
+}
+:root[data-theme='light'] .aura stop:nth-child(5) {
+  stop-color: #5fbf8a;
+}
+
+/* ---------- Theme switch ---------- */
+.theme-toggle .sunmoon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+:root[data-theme] #themeToggle {
+  color: var(--m-accent);
+}
+.theme-toggle .sunmoon .disc,
+.theme-toggle .sunmoon .rays,
+.theme-toggle .sunmoon .bite {
+  transform-origin: 12px 12px;
+  transform-box: view-box;
+  transition:
+    transform 0.55s cubic-bezier(0.3, 1.4, 0.5, 1),
+    opacity 0.3s;
+}
+.theme-toggle .sunmoon .disc {
+  fill: currentColor;
+  stroke: none;
+}
+.theme-toggle .sunmoon .bite {
+  stroke: none;
+}
+:root[data-theme='dark'] .theme-toggle .sunmoon .disc {
+  transform: scale(1.65);
+}
+:root[data-theme='dark'] .theme-toggle .sunmoon .bite {
+  transform: translate(-7px, 1px);
+}
+:root[data-theme='dark'] .theme-toggle .sunmoon .rays {
+  transform: rotate(-90deg) scale(0.3);
+  opacity: 0;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+.theme-fading *,
+.theme-fading *::before,
+.theme-fading *::after {
+  transition:
+    background-color 0.45s,
+    color 0.45s,
+    border-color 0.45s !important;
+}
+
+@keyframes m-rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+    scale: 0.985;
+  }
+}
+@keyframes m-pop {
+  40% {
+    scale: 1.035;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme] dialog[open],
+  :root[data-theme] #msg,
+  :root[data-theme] #layerPanel,
+  :root[data-theme] #legend,
+  :root[data-theme] #search,
+  :root[data-theme] #pick,
+  :root[data-theme] #modes button,
+  :root[data-theme] .choice,
+  :root[data-theme] .routeLine {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,78 @@
+/* The Ask Mappie panel and the floating companion. */
+#mBot { position: fixed; z-index: 1200; top: 82px; right: 14px; width: 62px; height: 62px; padding: 3px; border-radius: 50%; border: 1px solid var(--m-line); background: var(--m-glass); box-shadow: var(--m-shadow); cursor: pointer; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: transform 0.25s var(--m-ease, ease); }
+#mBot:hover { transform: translateY(-2px) scale(1.04); }
+#mBot.waiting::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #38cf94; animation: mRing 1.8s ease-out infinite; }
+.cine-on #mBot, .cine-on #mAssist, body.assist-open #mBot { display: none; }
+.mbot { display: block; width: 100%; height: 100%; overflow: visible; }
+.mbot .bob { animation: mFloat 3.2s ease-in-out infinite; }
+.mbot .eyes { transform-origin: 32px 35px; animation: mBlink 4.6s infinite; }
+.mbot .arm { transform-origin: 52px 40px; }
+[data-state='greeting'] .mbot .arm { animation: mWave 0.55s ease-in-out 4 alternate; }
+[data-state='listening'] .mbot .eyes { animation: none; transform: scale(1.14); }
+[data-state='thinking'] .mbot .eyes { animation: mLook 1.1s ease-in-out infinite alternate; }
+[data-state='speaking'] .mbot .mouth { transform-origin: 32px 43px; animation: mTalk 0.28s ease-in-out infinite alternate; }
+[data-state='success'] .mbot .bob { animation: mHop 0.6s ease 2; }
+[data-state='error'] .mbot .bob { animation: mShake 0.4s ease 2; }
+@keyframes mFloat { 50% { transform: translateY(-2.5px); } }
+@keyframes mBlink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
+@keyframes mWave { from { transform: rotate(-22deg); } to { transform: rotate(18deg); } }
+@keyframes mLook { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+@keyframes mTalk { from { transform: scaleY(0.6); } to { transform: scaleY(2); } }
+@keyframes mHop { 40% { transform: translateY(-6px); } }
+@keyframes mShake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@keyframes mRing { from { opacity: 0.9; transform: scale(0.95); } to { opacity: 0; transform: scale(1.35); } }
+
+#mAssist { position: fixed; z-index: 1300; top: 14px; right: 14px; bottom: 14px; width: min(470px, calc(100vw - 28px)); display: flex; flex-direction: column; border-radius: 22px; border: 1px solid var(--m-line); background: var(--m-glass); color: var(--m-text); box-shadow: var(--m-shadow); -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%); overflow: hidden; animation: mIn 0.32s var(--m-ease, ease); }
+#mAssist[hidden], #mAssist [hidden] { display: none !important; }
+#mAssist.wide { width: min(720px, calc(100vw - 28px)); }
+@keyframes mIn { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
+#mAssist svg:not(.mbot) { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#mAssist button { font: inherit; color: inherit; cursor: pointer; border: 0; background: transparent; }
+#mAssist header { display: flex; align-items: center; gap: 4px; padding: 12px 10px 10px 14px; border-bottom: 1px solid var(--m-line); }
+#mAssist .avatar { width: 46px; height: 46px; flex: none; }
+#mAssist .who { flex: 1; min-width: 0; margin-left: 6px; }
+#mAssist .who strong { display: block; font-family: Marcellus, serif; font-size: 1.22rem; }
+#mAssist .who small, .wakeRow small { display: block; color: var(--m-muted); font-size: 0.76rem; }
+#mAssist header button { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; }
+#mAssist header button:hover { background: var(--m-tint); }
+.wakeRow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 16px; border-bottom: 1px solid var(--m-line); cursor: pointer; }
+.wakeRow b { font-size: 0.86rem; }
+.wakeRow input { appearance: none; width: 42px; height: 24px; border-radius: 20px; background: var(--m-s4); position: relative; cursor: pointer; flex: none; transition: background 0.2s; }
+.wakeRow input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+.wakeRow input:checked { background: #0baf83; }
+.wakeRow input:checked::after { transform: translateX(18px); }
+#mLog { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; }
+#mLog .msg { max-width: 86%; padding: 10px 14px; border-radius: 16px; line-height: 1.55; font-size: 0.93rem; animation: mIn 0.25s ease; position: relative; }
+#mLog .msg p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+#mLog .bot { align-self: flex-start; background: var(--m-tint); border: 1px solid var(--m-line); border-bottom-left-radius: 5px; padding-right: 36px; }
+#mLog .user { align-self: flex-end; background: var(--m-grad); color: #fff; border-bottom-right-radius: 5px; }
+#mAssist #mLog .replay { position: absolute; right: 4px; bottom: 4px; width: 28px; height: 28px; display: grid; place-items: center; opacity: 0.6; }
+#mAssist #mLog .replay svg { width: 15px; height: 15px; }
+#mLog .row { display: flex; gap: 8px; margin-top: 10px; }
+#mAssist #mLog .row button { border: 1px solid var(--m-line); border-radius: 10px; padding: 8px 14px; min-height: 38px; }
+#mAssist #mLog .row button.primary { background: var(--m-grad); color: #fff; }
+#mActivity { display: flex; align-items: center; gap: 10px; padding: 6px 16px; font-size: 0.82rem; color: var(--m-muted); }
+#mActivity em { flex: 1; font-style: normal; }
+#mAssist #mStop { display: flex; align-items: center; gap: 6px; border: 1px solid var(--m-line); border-radius: 20px; padding: 4px 12px; }
+.bars { display: flex; align-items: center; gap: 3px; height: 18px; }
+.bars i { width: 3px; height: 6px; border-radius: 3px; background: #38cf94; animation: mBar 0.7s ease-in-out infinite alternate; }
+.bars i:nth-child(2) { animation-delay: 0.12s; } .bars i:nth-child(3) { animation-delay: 0.24s; } .bars i:nth-child(4) { animation-delay: 0.36s; } .bars i:nth-child(5) { animation-delay: 0.48s; }
+@keyframes mBar { to { height: 18px; } }
+#mAssist .chips { display: flex; gap: 8px; padding: 6px 14px; overflow-x: auto; scrollbar-width: none; flex: none; }
+#mAssist .chips button { white-space: nowrap; border: 1px solid var(--m-line); border-radius: 20px; padding: 7px 12px; font-size: 0.8rem; }
+#mAssist .chips button:hover { background: var(--m-tint); }
+#mForm { display: flex; gap: 8px; padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--m-line); }
+#mForm input { flex: 1; min-width: 0; border-radius: 14px; border: 1px solid var(--m-line); background: var(--m-s1); color: var(--m-text); padding: 0 14px; font: inherit; min-height: 46px; }
+#mAssist #mForm button { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--m-tint); flex: none; }
+#mAssist #mForm #mSend, #mAssist #mForm #mMic.on { background: var(--m-grad); color: #fff; }
+#mMic.on { animation: mPulse 1s ease-in-out infinite alternate; }
+@keyframes mPulse { to { box-shadow: 0 0 0 6px rgba(56, 207, 148, 0.25); } }
+
+@media (max-width: 760px) {
+  #mAssist, #mAssist.wide { left: 0; right: 0; bottom: 0; top: auto; width: 100%; height: 86dvh; border-radius: 22px 22px 0 0; }
+  #mAssist.wide { height: 100dvh; border-radius: 0; }
+  #mBot { top: 128px; right: 10px; width: 48px; height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) { .mbot *, #mAssist, #mLog .msg, .bars i { animation: none !important; } }
+#mAssist .chips button { flex: none; width: auto; }
+@media (max-width: 760px) { #mBot { right: 66px; } }

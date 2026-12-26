@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <style>html,body{background:#020b12}</style>
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#008465" />
+    <title>Mappie · Ride planner</title>
+    <link rel="icon" href="cinematic/brand/mappie-mark.png" />
+    <link rel="apple-touch-icon" href="cinematic/brand/mappie-mark.png" />
+    <link rel="preload" href="vendor/manrope.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="vendor/leaflet.css" />
+    <link rel="stylesheet" href="vendor/gl.css" />
+    <link rel="stylesheet" href="planner.css" />
+    <link rel="stylesheet" href="theme/dark.css?v=4" />
+    <link rel="stylesheet" href="theme/theme.css?v=4" />
+    <link rel="stylesheet" href="cinematic/cinematic.css?v=4" />
+    <link rel="stylesheet" href="app/app.css?v=4" />
+    <link rel="stylesheet" href="app/assistant.css?v=4" />
+    <script src="theme/theme.js?v=4"></script>
+    <script src="cinematic/boot.js?v=4"></script>
+    <script src="vendor/leaflet.js"></script>
+  </head>
+  <body>
+    <div id="cine" class="cine" data-stage="arriving">
+      <canvas tabindex="0" aria-label="Globe. Drag or use the arrow keys to turn it, plus and minus to zoom."></canvas>
+      <div class="cine-vignette" aria-hidden="true"></div>
+      <div class="cine-splash" aria-hidden="true"><img src="cinematic/brand/mappie-mark.png" alt="" width="220" height="220" /></div>
+      <div class="cine-reticle" aria-hidden="true"><i></i><span>Earth</span></div>
+      <div class="cine-label" aria-hidden="true"><b></b></div>
+      <div class="cine-label" aria-hidden="true"><b></b></div>
+      <button type="button" class="cine-skip" data-cine-skip>Skip intro</button>
+      <div class="cine-landing" id="cineLanding">
+        <header class="cine-bar">
+          <span class="cine-brand"><img src="cinematic/brand/mappie-mark.png" alt="" /><span>Mappie</span></span>
+          <div>
+            <button type="button" id="cineOpenMap">Open map</button>
+          </div>
+        </header>
+        <i class="cine-aura" aria-hidden="true"></i>
+        <form class="cine-panel" id="cineForm" novalidate autocomplete="off" aria-labelledby="cineTitle">
+          <h1 id="cineTitle"><span>Your</span> <span>journey</span> <span>starts</span> <span>here.</span></h1>
+          <p class="cine-sub">Explore smarter. Travel greener.</p>
+          <div class="cine-fields">
+            <span class="cine-rail" aria-hidden="true"><i></i><span></span><i></i></span>
+            <div class="cine-field">
+              <input id="cineFrom" role="combobox" aria-label="Enter source" aria-autocomplete="list" aria-expanded="false" aria-controls="cineList" placeholder="Enter source" spellcheck="false" enterkeyhint="next" />
+              <button type="button" id="cineGps" class="cine-gps" aria-label="Use my current location" title="Use my current location">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
+              </button>
+            </div>
+            <div class="cine-field">
+              <input id="cineTo" role="combobox" aria-label="Enter destination" aria-autocomplete="list" aria-expanded="false" aria-controls="cineList" placeholder="Enter destination" spellcheck="false" enterkeyhint="search" />
+            </div>
+            <button type="button" id="cineSwap" class="cine-swap" aria-label="Swap source and destination" title="Swap">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4-4 4 4-4 4 4M7 4v16M17 20l4-4-4 4-4-4M17 20V4" /></svg>
+            </button>
+            <div id="cineList" class="cine-list" role="listbox" aria-label="Place suggestions" hidden></div>
+          </div>
+          <div id="cinePreview" class="cine-preview" hidden>
+            <i aria-hidden="true"></i>
+            <span><strong></strong><small>A direct-line preview. The road route is calculated next.</small></span>
+          </div>
+          <fieldset class="cine-kinds">
+            <legend>Route mode</legend>
+            <label><input type="radio" name="cineKind" value="1" checked /><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 4 13c0-6 7-9 16-9 0 9-3 16-9 16ZM4 21c2-6 5-9 10-11" /></svg>Eco Maps</label>
+            <label><input type="radio" name="cineKind" value="0" /><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" /></svg>Normal Maps</label>
+          </fieldset>
+          <p id="cineNote" class="cine-note" role="status" aria-live="polite"></p>
+          <button type="submit" class="cine-go">
+            <span>Explore Routes</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6" /></svg>
+          </button>
+        </form>
+        <p class="cine-credit">Drag to turn the globe · Planet imagery: Solar System Scope, CC BY 4.0</p>
+      </div>
+    </div>
+    <main>
+      <div id="map" aria-label="Interactive road map"></div>
+      <div id="glmap" hidden></div>
+      <button id="ask" class="float" aria-label="Ask Mappie">
+        <span id="miniOrb"></span><strong>Ask Mappie</strong><span data-i="Mic" data-s="18"></span>
+      </button>
+      <button
+        id="weatherPath"
+        class="floating float"
+        aria-label="Weather along your route"
+      ></button>
+      <div id="top" class="float">
+        <button
+          id="climate"
+          class="floating weather"
+          aria-label="Weather, air quality and departure planner"
+        >
+          <span data-i="CloudSun"></span>Weather
+        </button>
+        <button id="traffic" class="floating" title="Traffic and incidents">
+          <span data-i="CarFront"></span><span id="trafficText">Traffic</span>
+        </button>
+        <button aria-label="Map layers" class="floating layers" id="layers" aria-expanded="false">
+          <span data-i="Layers"></span>Layers<span data-i="ChevronDown" data-s="16"></span>
+        </button>
+      </div>
+      <aside id="planner" class="float floating">
+        <div id="handle"><button aria-label="Expand or collapse route panel"></button></div>
+        <header>
+          <a href="./" class="logo" aria-label="Mappie home"><img src="cinematic/brand/mappie-mark.png" alt="" />Mappie</a>
+          <div class="headIcons">
+            <button
+              id="language"
+              title="Directions and language"
+              aria-label="Directions and language"
+            >
+              <span data-i="Languages" data-s="18"></span>EN
+            </button>
+            <button
+              data-i="Bookmark"
+              id="bookmarks"
+              title="Saved routes"
+              aria-label="Saved routes"
+            ></button>
+            <button data-i="Settings" id="settings" title="Settings" aria-label="Settings"></button>
+          </div>
+          <button
+            id="fold"
+            title="Hide route panel"
+            aria-label="Hide route panel"
+            data-i="PanelLeftClose"
+            data-s="17"
+          ></button>
+        </header>
+        <div id="plan">
+          <div class="fields">
+            <div class="connect">
+              <i class="origin"></i><i class="dots"></i
+              ><span class="target" data-i="MapPin" data-s="19"></span>
+            </div>
+            <div class="inputs">
+              <input
+                id="from"
+                aria-label="Starting point"
+                placeholder="Choose starting point"
+                autocomplete="off"
+                spellcheck="false"
+               
+                enterkeyhint="search"
+              />
+              <input
+                id="to"
+                aria-label="Destination"
+                placeholder="Choose destination"
+                autocomplete="off"
+                spellcheck="false"
+               
+                enterkeyhint="search"
+              />
+            </div>
+            <div class="editPair">
+              <button
+                id="editTrip"
+                title="Change both locations"
+                aria-label="Change both locations"
+                data-i="PencilLine"
+                data-s="17"
+              ></button
+              ><button
+                id="swap"
+                data-i="ArrowUpDown"
+                aria-label="Swap locations"
+                title="Swap locations"
+              ></button>
+            </div>
+            <div id="search" class="floating" hidden></div>
+          </div>
+          <div id="modes" role="group" aria-label="Travel mode"></div>
+          <div id="browseCard"></div>
+          <div id="transitInfo" hidden></div>
+          <div class="section">
+            <h2>Route mode</h2>
+            <button id="compare">
+              <span data-i="SlidersHorizontal" data-s="16"></span>Preferences
+            </button>
+          </div>
+          <div id="choices" role="group" aria-label="Route options"></div>
+          <div class="routeHeading spread">
+            <h2>Available routes <small id="pathCount"></small></h2>
+            <button id="rideOptions">
+              <span data-i="ListFilter" data-s="16"></span>Ride filters
+            </button>
+          </div>
+          <div id="paths" role="group" aria-label="Available routes"></div>
+          <button id="pathFlow"></button>
+          <button id="insight" title="Compare departure times"></button>
+          <div id="actions">
+            <button class="primary" id="start">
+              <span data-i="Navigation" data-s="19"></span>Start navigation
+            </button>
+            <button
+              id="steps"
+              data-i="List"
+              data-s="23"
+              aria-label="View directions"
+              title="View directions"
+            ></button>
+          </div>
+        </div>
+        <section id="guidance" hidden></section>
+        <div id="loading" hidden role="status">
+          <div class="spinner"></div>
+          <strong>Finding routes…</strong><button id="cancel">Cancel</button>
+        </div>
+      </aside>
+      <button id="unfold" class="float floating" aria-label="Show route panel" hidden>
+        <img src="cinematic/brand/mappie-mark.png" width="32" alt="" />Mappie<span
+          data-i="PanelLeftOpen"
+          data-s="18"
+        ></span>
+      </button>
+      <nav id="dock" class="float" aria-label="Travel tools">
+        <button id="homeRide" title="Route planner"><span data-i="Route"></span>Route</button>
+        <button id="openPlaces">
+          <span data-i="MapPinned"></span><span id="placeTitle">Places</span>
+        </button>
+        <button id="bookRide"><span data-i="Ticket"></span>Book</button>
+        <button id="crew"><span data-i="Users"></span>Group</button>
+        <button id="reports"><span data-i="TriangleAlert"></span>Report</button>
+        <button id="riderTools"><span data-i="Blocks"></span>Tools</button>
+        <button id="mFeedbackOpen" title="Send feedback"><span data-i="MessageSquare"></span>Feedback</button>
+        <button
+          id="help"
+          title="Emergency numbers for India"
+          aria-label="Emergency numbers for India"
+        >
+          <span data-i="Siren"></span>SOS
+        </button>
+      </nav>
+      <div id="layerPanel" class="float floating" hidden></div>
+      <section id="legend" class="float floating" hidden></section>
+      <nav id="tools" class="float" aria-label="Map controls">
+        <button
+          id="compass"
+          class="floating"
+          title="Compass and location"
+          aria-label="Compass and location"
+        >
+          <span class="needle"></span>
+        </button>
+        <button class="floating" id="dimension" title="Toggle 3D map" aria-label="3D map">
+          <span data-i="Box" data-s="21"></span><b>3D</b>
+        </button>
+        <button
+          class="floating"
+          id="fit"
+          data-i="Scan"
+          data-s="23"
+          title="Fit route"
+          aria-label="Fit route"
+        ></button>
+        <div class="floating zoom">
+          <button id="in" data-i="Plus" data-s="22" title="Zoom in" aria-label="Zoom in"></button
+          ><button
+            id="out"
+            data-i="Minus"
+            data-s="22"
+            title="Zoom out"
+            aria-label="Zoom out"
+          ></button>
+        </div>
+        <button
+          class="floating"
+          id="locate"
+          data-i="LocateFixed"
+          data-s="24"
+          title="Find my location"
+          aria-label="Find my location"
+        ></button>
+      </nav>
+      <button id="sat" class="float floating" aria-label="Switch to satellite map">
+        <span>Satellite</span>
+      </button>
+      <div id="credit" class="float"></div>
+      <button id="entranceAlert" class="float" hidden>
+        Entrance note available · View when stopped</button
+      ><button class="float" hidden id="safetyAlert"></button
+      ><button class="float" hidden id="radioStatus"></button>
+      <div id="msg" hidden class="float" role="status" aria-live="polite"></div>
+      <div id="pick" class="float floating" hidden></div>
+      <div id="gpsStatus" class="float floating" hidden></div>
+      <dialog id="modal"><div id="modalContent"></div></dialog>
+    </main>
+    <script src="app/vehicles.js?v=4"></script>
+    <script src="app/speed.js?v=4"></script>
+    <script src="app/traffic.js?v=4"></script>
+    <script src="app/i18n-data.js?v=4"></script>
+    <script src="app/assistant.js?v=4"></script>
+    <script type="module" src="planner.js"></script>
+    <script src="cinematic/vendor/gsap.min.js"></script>
+    <script type="module" src="cinematic/main.js?v=4"></script>
+    <script type="module" src="app/i18n.js?v=4"></script>
+    <script type="module" src="app/feedback.js?v=4"></script>
+  </body>
+</html>
