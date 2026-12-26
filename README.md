@@ -2,7 +2,7 @@
 
 A route planner built with Python and Flask, with a 3D intro that leads from space down to the map.
 
-![Earth view](screenshots/desktop-07-earth.jpg)
+![Earth view](mappie-restructured/screenshots/desktop-07-earth.jpg)
 
 ## About the project
 
